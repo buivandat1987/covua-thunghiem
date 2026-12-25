@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+<meta name="description" content="Phần mềm xếp giải cờ vua hệ Thụy Sỹ: nhiều bảng đấu, xếp cặp, đồng hồ thi đấu, xuất Excel và Word."><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><text y=%2227%22 font-size=%2228%22>♞</text></svg>">
+<title>Xếp giải cờ vua hệ Thụy Sỹ</title>
+<style>
+*{box-sizing:border-box}body{font-family:'Segoe UI',system-ui,Arial,sans-serif;margin:0;background:linear-gradient(160deg,#eef2fb,#f7f0fb);color:#1c2333;min-height:100vh}
+header{background:linear-gradient(120deg,#1f3a5f,#4b3fbf);color:#fff;padding:14px 22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;box-shadow:0 4px 16px #4b3fbf44}
+header h1{font-size:20px;margin:0;letter-spacing:.3px}header input{padding:8px 12px;border:0;border-radius:8px;min-width:220px;font-size:15px}
+.wrap{display:flex;gap:16px;align-items:flex-start;max-width:1400px;margin:auto;padding:16px}
+aside{width:340px;flex:none;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;background:#fff;border-radius:14px;padding:12px;box-shadow:0 6px 20px #1f3a5f1f}
+.sh{margin:-12px -12px 8px;padding:13px 14px;background:linear-gradient(120deg,#1f3a5f,#4b3fbf);color:#fff;border-radius:14px 14px 0 0}
+.dots{display:flex;gap:5px;margin-bottom:6px}.dots span{width:11px;height:11px;border-radius:50%}
+main{flex:1;min-width:0}
+nav{display:flex;gap:8px;margin-bottom:14px}nav button{flex:1;padding:11px;border:0;border-radius:10px;background:#fff;font-size:15px;cursor:pointer;font-weight:600;color:#4b5a78;box-shadow:0 2px 8px #1f3a5f14;transition:.15s}
+nav button:hover{transform:translateY(-1px)}nav button.on{background:linear-gradient(120deg,#2f6fd6,#6a3de8);color:#fff}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 6px 20px #1f3a5f1a;overflow:hidden}
+.rh{margin:-16px -16px 12px;padding:12px 16px;background:var(--rc,#1f3a5f);color:#fff;font-size:17px}
+.rh span{opacity:.85;font-weight:400;font-size:14px}
+.rank .rh{background:linear-gradient(120deg,#1f3a5f,#4b3fbf)}
+.b{display:inline-block;padding:8px 14px;border:0;border-radius:8px;background:linear-gradient(120deg,#2f6fd6,#4b8bf0);color:#fff;cursor:pointer;font-size:14px;margin:3px;transition:.15s}
+.b:hover{filter:brightness(1.1);transform:translateY(-1px)}.b.g{background:linear-gradient(120deg,#1e9e5b,#38c07a)}.b.r{background:linear-gradient(120deg,#d64545,#ee6b6b)}.b.n{background:linear-gradient(120deg,#5d6a85,#7a88a6)}
+.rb{padding:7px 16px;border-radius:20px;border:2px solid var(--rc);background:#fff;color:var(--rc);font-weight:600;cursor:pointer;margin:3px;font-size:14px}.rb.on{background:var(--rc);color:#fff}
+textarea{width:100%;height:110px;padding:10px;border:1px solid #c6cee0;border-radius:8px;font-family:inherit}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 9px;text-align:left;border-bottom:1px solid #edf0f7}
+th{background:#eef2f9;color:#34456b}tbody tr:hover td,tr:hover>td{background:#f6f8fd}
+.rcard th{background:color-mix(in srgb,var(--rc) 18%,white);color:var(--rc)}
+.rcard tr:nth-child(even)>td{background:color-mix(in srgb,var(--rc) 7%,white)}
+.rank th,aside th{background:#243b6b;color:#fff}
+.t1>td{background:#fff3c4!important}.t2>td{background:#eceff4!important}.t3>td{background:#fbe3d0!important}.t1 td,.t2 td,.t3 td{font-weight:600}
+.pt{display:inline-block;min-width:34px;text-align:center;background:#1f3a5f;color:#fff;padding:2px 10px;border-radius:12px;font-weight:700}.t1 .pt{background:#d99a00}.t2 .pt{background:#7c8798}.t3 .pt{background:#c0703a}
+select,input[type=text],input[type=number]{padding:6px;border:1px solid #c6cee0;border-radius:6px;max-width:100%;background:#fff}
+select.w{background:#d9f5e3}select.l{background:#fde0e0}select.d{background:#fff3cd}
+.bad{background:#ffe0e0!important}.muted{color:#6b7588;font-size:13px}h3{margin:0 0 8px}
+.pill{display:inline-block;background:#fff3cd;border-radius:10px;padding:2px 8px;margin:2px;font-size:13px}
+/* ===== Đồng hồ thi đấu: giao diện bảng điện tử giải đấu ===== */
+.clk{display:none;position:fixed;inset:0;z-index:9999;color:#fff;flex-direction:column;padding:clamp(14px,2.2vw,32px);font-family:'Inter','Segoe UI',system-ui,Arial,sans-serif;--cc:#22d3a0;overflow:hidden;
+ background:radial-gradient(1100px 700px at 50% 42%,color-mix(in srgb,var(--cc) 13%,transparent),transparent 70%),linear-gradient(160deg,#050a16,#0b1226 55%,#070c18);transition:--cc .4s}
+.clk::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse at center,#000 25%,transparent 75%);mask-image:radial-gradient(ellipse at center,#000 25%,transparent 75%);pointer-events:none}
+.clk>*{position:relative}
+.clk.on{display:flex}.clk.warn{--cc:#fbbf24}.clk.bad{--cc:#fb5b5b}.clk.done{--cc:#ff3b3b}
+.ck-top{display:flex;align-items:center;gap:clamp(10px,1.6vw,22px)}
+.ck-brand{display:flex;align-items:center;gap:14px;flex:1;min-width:0}
+.ck-logo{flex:none;width:clamp(42px,4.4vw,62px);height:clamp(42px,4.4vw,62px);border-radius:16px;display:grid;place-items:center;font-size:clamp(22px,2.8vw,38px);background:linear-gradient(135deg,#2f6fd6,#7c3aed);box-shadow:0 8px 28px #7c3aed55}
+.ck-title{font-size:clamp(16px,2.1vw,30px);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ck-sub{margin-top:4px;display:flex;gap:8px;flex-wrap:wrap}
+.ck-sub span{font-size:clamp(11px,1.2vw,16px);padding:3px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);letter-spacing:.03em}
+.ck-sub span.hl{background:color-mix(in srgb,var(--cc) 22%,transparent);border-color:color-mix(in srgb,var(--cc) 55%,transparent)}
+.ck-clock{text-align:right}.ck-clock small{display:block;font-size:clamp(10px,1.05vw,14px);letter-spacing:.18em;opacity:.55;text-transform:uppercase}
+.ck-clock b{font-family:'Orbitron','Consolas',monospace;font-size:clamp(20px,2.8vw,42px);font-weight:600;letter-spacing:.04em}
+.ck-x{flex:none;width:clamp(38px,3.6vw,50px);height:clamp(38px,3.6vw,50px);border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:18px;cursor:pointer;transition:.15s}
+.ck-x:hover{background:rgba(255,255,255,.16);transform:scale(1.06)}
+.ck-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;gap:1.2vh}
+.ringw{position:relative;height:min(58vh,80vw);aspect-ratio:1;container-type:inline-size}
+.ringw svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.ringw .trk{fill:none;stroke:rgba(255,255,255,.09);stroke-width:11}
+.ringw .prg{fill:none;stroke:var(--cc);stroke-width:11;stroke-linecap:round;stroke-dasharray:1131;transition:stroke-dashoffset .3s linear,stroke .5s;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--cc) 70%,transparent))}
+.ringw .tick{fill:none;stroke:rgba(255,255,255,.22);stroke-width:5;stroke-dasharray:1.5 18.4}
+.ringw .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5cqw}
+.ck-pill{display:inline-flex;align-items:center;gap:10px;padding:.9cqw 3cqw;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:3.4cqw;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+.ck-pill i{width:1.8cqw;height:1.8cqw;border-radius:50%;background:var(--cc);box-shadow:0 0 12px var(--cc)}
+.clk.run .ck-pill i{animation:ckd 1.2s ease-in-out infinite}
+@keyframes ckd{50%{opacity:.25;transform:scale(.7)}}
+.big{font-family:'Orbitron','Consolas','Segoe UI',monospace;font-weight:800;line-height:1;color:#fff;font-size:min(14vh,16vw);font-size:19.5cqw;letter-spacing:.01em;font-variant-numeric:tabular-nums;text-shadow:0 0 34px color-mix(in srgb,var(--cc) 60%,transparent)}
+.big.long{font-size:13.5cqw}
+.clk.done .big{color:var(--cc);animation:ckb 1s steps(2,jump-none) infinite}
+@keyframes ckb{50%{opacity:.15}}
+.ck-el{font-size:3.3cqw;opacity:.7;letter-spacing:.06em}
+.ck-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1.4vw,20px);width:min(1100px,100%);margin:0 auto}
+.ck-card{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.11);border-radius:18px;padding:clamp(8px,1.2vw,16px) 10px;text-align:center;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.ck-card small{display:block;font-size:clamp(10px,1.05vw,14px);letter-spacing:.16em;opacity:.6;text-transform:uppercase;margin-bottom:4px}
+.ck-card b{font-family:'Orbitron','Consolas',monospace;font-weight:600;font-size:clamp(17px,2.6vw,38px);letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.ck-dock{display:flex;justify-content:center;align-items:center;gap:clamp(8px,1vw,14px);flex-wrap:wrap;margin-top:clamp(8px,1.4vh,16px)}
+.ck-play{width:clamp(66px,7.4vw,98px);height:clamp(66px,7.4vw,98px);border-radius:50%;border:0;cursor:pointer;font-size:clamp(24px,3vw,40px);color:#04131c;background:linear-gradient(135deg,var(--cc),color-mix(in srgb,var(--cc) 60%,#fff));box-shadow:0 10px 36px color-mix(in srgb,var(--cc) 55%,transparent),inset 0 -4px 10px #0002;transition:.15s;display:grid;place-items:center}
+.ck-play:hover:not(:disabled){transform:scale(1.07)}.ck-play:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.cb{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff;border-radius:999px;padding:clamp(8px,1vw,12px) clamp(14px,1.6vw,22px);font-size:clamp(13px,1.4vw,18px);font-weight:600;cursor:pointer;transition:.15s;font-family:inherit}
+.cb:hover:not(:disabled){background:rgba(255,255,255,.17);transform:translateY(-1px)}.cb:disabled{opacity:.35;cursor:not-allowed}
+.cb.dg{border-color:#fb5b5b66;color:#ff9a9a}.cb.pp{border-color:#a78bfa77;color:#d8c8ff}
+.ck-seg{display:inline-flex;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px;gap:2px}
+.ck-seg button{border:0;background:transparent;color:#cfd8ee;border-radius:999px;padding:clamp(6px,.8vw,10px) clamp(10px,1.3vw,18px);font-size:clamp(13px,1.4vw,18px);font-weight:600;cursor:pointer;font-family:inherit}
+.ck-seg button.on{background:var(--cc);color:#04131c}.ck-seg button:disabled{opacity:.4;cursor:not-allowed}
+.ck-min{display:inline-flex;align-items:center;gap:8px;font-size:clamp(13px,1.4vw,18px);opacity:.9}
+.ck-min input{width:76px;font-size:clamp(14px,1.5vw,19px);font-weight:700;text-align:center;color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:8px}
+.ck-min input:disabled{opacity:.4}
+@media(max-height:620px){.ringw{height:46vh}.ck-cards{display:none}}
+@media(max-width:600px){.ck-clock small{display:none}.ck-sub span{font-size:10px}}
+@media(max-width:850px){.wrap{flex-direction:column;align-items:stretch}main{width:100%}.card{overflow-x:auto}nav{flex-wrap:wrap}aside{width:100%;position:static;max-height:360px}}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}aside,header,nav,.noprint,button,.rb{display:none!important}body{background:#fff}.card{box-shadow:none}}
+</style></head><body>
+<header><h1>♞ Cờ vua Thụy Sỹ</h1><input id="tn" type="text" placeholder="Tên giải đấu" oninput="S.name=this.value;save()">
+<span style="display:flex;align-items:center;gap:6px">Số vòng: <input id="nr" type="number" min="1" max="30" style="min-width:0;width:64px" onchange="setTotal(this.value)"><small id="hint" style="opacity:.85"></small></span>
+<span style="flex:1"></span>
+<button class="b" style="background:linear-gradient(120deg,#e67e22,#f0a04b)" onclick="ckShow()">⏱ Đồng hồ thi đấu</button>
+<button class="b g" onclick="dl()">Lưu file (.json)</button>
+<label class="b n" style="cursor:pointer" title="Mở file .json hoặc file Word (lịch thi đấu/kết quả) đã xuất từ phần mềm">Mở file<input type="file" accept=".json,.doc,.html,.htm" hidden onchange="ld(this)"></label>
+<button class="b r" onclick="if(confirm('Xóa toàn bộ dữ liệu?')){S={name:'',players:[],rounds:[],total:7,bangs:S.bangs};nid=1;bd='all';save();R()}">Làm mới</button></header>
+<div class="wrap"><aside id="side"></aside><main><div id="bdsw" class="noprint" style="margin-bottom:10px"></div><nav id="nav"></nav><div id="v"></div></main></div>
+<div id="clk" class="clk">
+<div class="ck-top"><div class="ck-brand"><div class="ck-logo">♞</div><div style="min-width:0"><div class="ck-title" id="ckLab"></div><div class="ck-sub"><span id="ckBang"></span><span class="hl" id="ckRound"></span></div></div></div>
+<div class="ck-clock"><small>Giờ hiện tại</small><b id="ckNow">--:--:--</b></div><button class="ck-x" onclick="ckClose()" title="Thoát (Esc)">✕</button></div>
+<div class="ck-mid"><div class="ringw"><svg viewBox="0 0 400 400"><circle class="tick" cx="200" cy="200" r="190"/><circle class="trk" cx="200" cy="200" r="180"/><circle class="prg" id="ckRing" cx="200" cy="200" r="180"/></svg>
+<div class="in"><div class="ck-pill"><i></i><span id="ckStat"></span></div><div class="big" id="ckBig">00:00</div><div class="ck-el" id="ckEl"></div></div></div></div>
+<div class="ck-cards"><div class="ck-card"><small>Bắt đầu</small><b id="ckSt">--:--:--</b></div><div class="ck-card"><small id="ckEnL">Kết thúc dự kiến</small><b id="ckEn">--:--:--</b></div><div class="ck-card"><small>Thời lượng</small><b id="ckTot">--</b></div></div>
+<div class="ck-dock"><button class="cb" onclick="ckAdd(-1)">−1′</button><button class="ck-play" id="ckGo" onclick="ckToggle()" title="Bắt đầu / Tạm dừng (Space)">▶</button><button class="cb" onclick="ckAdd(1)">+1′</button><button class="cb" onclick="ckAdd(5)">+5′</button></div>
+<div class="ck-dock"><span class="ck-seg" id="ckPre"></span><span class="ck-min">Số phút <input type="number" id="ckDur" min="1" max="600" onchange="ckSetDur(this.value)"></span><button class="cb dg" onclick="ckReset()">↺ Đặt lại</button><button class="cb pp" onclick="ckLog()" title="Ghi giờ bắt đầu - kết thúc vào ô Thời gian của vòng đang chọn">📝 Ghi giờ vào vòng đấu</button></div>
+</div>
+<script src="xlsx.js"></script>
+<script>
+const RC=['#2f6fd6','#16a085','#e67e22','#8e44ad','#d64545','#0d9db8','#b8860b','#e0457b'];
+let S={name:'',players:[],rounds:[],total:7},nid=1,tab='p',cur=0,bd='all';
+/* ---- bảng đấu: all = hỗn hợp; các bảng = giới tính + nhóm khối (cấu hình được) ---- */
+const DEFB=[['Nam',[3,4,5]],['Nữ',[3,4,5]],['Nam',[6,7]],['Nữ',[6,7]],['Nam',[8,9]],['Nữ',[8,9]]];
+const genN=b=>b.g+((b.gr&&b.gr.length)?' khối '+b.gr.join(','):'');
+const shN=b=>b.g+((b.gr&&b.gr.length)?' K'+b.gr.join('-'):'');
+function defBangs(){return DEFB.map(([g,gr],i)=>({k:'b'+(i+1),g,gr:gr.slice(),n:genN({g,gr}),auto:true}))}
+function BG(){if(!Array.isArray(S.bangs)){S.bangs=defBangs();const rb=S.rb||{};
+  [['nam','Nam'],['nu','Nữ']].forEach(([k,g])=>{if((rb[k]||[]).length)S.bangs.push({k,g,gr:[],n:g+' (mọi khối) - dữ liệu cũ',auto:false})})}
+ return S.bangs}
+const B=()=>BG().find(b=>b.k==bd);
+const inB=(p,b)=>p.g==b.g&&(!b.gr||!b.gr.length||b.gr.includes(+p.kh));
+const RD=()=>bd=='all'?S.rounds:((S.rb=S.rb||{})[bd]=S.rb[bd]||[]);
+const TOT=()=>bd=='all'?S.total:((S.tt||{})[bd]||S.total);
+const PL=()=>bd=='all'||!B()?S.players:S.players.filter(p=>inB(p,B()));
+const anyR=()=>S.rounds.length+Object.values(S.rb||{}).reduce((a,r)=>a+r.length,0);
+const BL=()=>bd=='all'||!B()?'':' — BẢNG '+B().n.toUpperCase();
+const BS=()=>bd=='all'||!B()?'':'-bang-'+B().n.replace(/[\\\/:*?"<>|\s,]+/g,'-');
+function setBd(k){bd=k;cur=Math.max(0,RD().length-1);R()}
+function setG(id,v){if(anyR()&&!confirm('Đã có vòng đấu. Đổi giới tính có thể làm lệch bảng đấu đã xếp. Tiếp tục?')){R();return}P(id).g=v;save();R()}
+function setKh(id,v){v=parseInt(v)||0;if(anyR()&&!confirm('Đã có vòng đấu. Đổi khối có thể làm lệch bảng đấu đã xếp. Tiếp tục?')){R();return}P(id).kh=v;save();R()}
+function vBd(){const btn=[['all','Tất cả (hỗn hợp)',S.players.length,'#1f3a5f']].concat(BG().map(b=>[b.k,(b.g=='Nam'?'♂ ':'♀ ')+b.n,S.players.filter(p=>inB(p,b)).length,b.g=='Nam'?'#2f6fd6':'#e0457b']));
+  const un=S.players.filter(p=>!BG().some(b=>inB(p,b))).length;
+  return btn.map(([k,t,n,col])=>`<button class="rb ${bd==k?'on':''}" style="--rc:${col}" onclick="setBd('${k}')">${esc(t)} (${n})</button>`).join('')+(un&&S.players.length?`<span class="muted"> ⚠ ${un} VĐV chưa thuộc bảng nào (thiếu giới tính hoặc khối)</span>`:'')}
+function upB(k,f,v){const b=BG().find(x=>x.k==k);if(!b)return;
+  if(f=='n'){b.n=v.trim()||genN(b);b.auto=!v.trim();save();R();return}
+  let gg=b.g,ng=b.gr;if(f=='g')gg=v;else ng=[...new Set(String(v).split(/[,;\s]+/).map(x=>parseInt(x)).filter(x=>x>=1&&x<=12))].sort((x,y)=>x-y);
+  if(((S.rb||{})[k]||[]).length&&!confirm('Bảng này đã có vòng đấu. Đổi giới tính/khối có thể làm lệch danh sách VĐV so với các vòng đã xếp. Tiếp tục?')){R();return}
+  b.g=gg;b.gr=ng;if(b.auto)b.n=genN(b);save();R()}
+function addB(){const k='b'+(Math.max(0,...BG().map(b=>parseInt(String(b.k).replace(/\D/g,''))||0))+1);const b={k,g:'Nam',gr:[],n:'',auto:true};b.n=genN(b);BG().push(b);save();R()}
+function delB(k){const b=BG().find(x=>x.k==k);if(!b)return;const nr=((S.rb||{})[k]||[]).length;
+  if(!confirm('Xóa bảng "'+b.n+'"'+(nr?' cùng '+nr+' vòng đấu đã xếp':'')+'?'))return;
+  S.bangs=S.bangs.filter(x=>x.k!=k);if(S.rb)delete S.rb[k];if(S.tt)delete S.tt[k];if(bd==k){bd='all';cur=Math.max(0,RD().length-1)}save();R()}
+function resetB(){if(Object.values(S.rb||{}).reduce((a,r)=>a+r.length,0))return alert('Đã có vòng đấu ở các bảng, không thể khôi phục mặc định. Hãy sửa/xóa từng bảng ở bảng cấu hình.');
+  if(!confirm('Thay toàn bộ bằng 6 bảng mặc định (Nam/Nữ × khối 3-4-5, 6-7, 8-9)?'))return;S.bangs=defBangs();bd='all';save();R()}
+function vCfg(){return`<div class="card noprint"><h3>Cấu hình các bảng đấu (giới tính + khối)</h3><p class="muted">Mỗi bảng có vòng đấu, kết quả và xếp hạng riêng; VĐV tự vào bảng theo <b>giới tính</b> và <b>khối</b>. Ô “Khối” nhập các khối cách nhau bằng dấu phẩy (để trống = mọi khối). Tên bảng tự cập nhật theo giới tính/khối, trừ khi bạn tự sửa tên.</p>
+<table><tr><th>Tên bảng</th><th>Giới tính</th><th>Khối</th><th>VĐV</th><th>Vòng</th><th></th></tr>${BG().map(b=>`<tr><td><input type="text" style="width:210px" value="${esc(b.n)}" onchange="upB('${b.k}','n',this.value)"></td><td><select onchange="upB('${b.k}','g',this.value)">${['Nam','Nữ'].map(g=>`<option ${b.g==g?'selected':''}>${g}</option>`).join('')}</select></td><td><input type="text" style="width:110px" value="${esc((b.gr||[]).join(','))}" placeholder="vd: 3,4,5" onchange="upB('${b.k}','gr',this.value)"></td><td align="center">${S.players.filter(p=>inB(p,b)).length}</td><td align="center">${((S.rb||{})[b.k]||[]).length}</td><td><button class="b r" onclick="delB('${b.k}')">Xóa</button></td></tr>`).join('')}</table>
+<button class="b" onclick="addB()">+ Thêm bảng</button><button class="b n" onclick="resetB()">Khôi phục 6 bảng mặc định</button></div>`}
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function save(){try{localStorage.setItem('cv',JSON.stringify(S))}catch(e){}}
+try{const t=localStorage.getItem('cv');if(t){S=JSON.parse(t);S.total=S.total||7;nid=Math.max(0,...S.players.map(p=>p.id))+1}}catch(e){}
+const P=id=>S.players.find(p=>p.id==id),nm=id=>P(id)?P(id).name:'?';
+const fmt=n=>n%1?Math.floor(n)+'½':String(n),fr=n=>n==null?'':n==1?'1 - 0':n==0?'0 - 1':'½ - ½';
+
+/* ---- thêm VĐV ---- */
+/* file có dòng tiêu đề (như file mẫu): đọc đúng theo cột, cho phép để trống */
+function headCols(r){const c={};Array.from(r||[]).forEach((x,i)=>{const t=String(x==null?'':x).normalize('NFC').trim().toLowerCase();
+  const k=/^(họ và tên|họ tên|tên|name)$/.test(t)?'name':/^(đơn vị|trường|clb)$/.test(t)?'club':t=='elo'?'elo':t=='giới tính'?'g':/^(khối|lớp)$/.test(t)?'kh':'';if(k&&c[k]==null)c[k]=i});
+  return c.name!=null&&Object.keys(c).length>1?c:null}
+function addCols(rows,c){let n=0;const B0=bd!='all'?B():null;rows.forEach(r=>{const v=k=>c[k]==null||r[c[k]]==null?'':String(r[c[k]]).normalize('NFC').trim();
+  const name=v('name');if(!name)return;const t=v('g').toLowerCase();
+  const g=/^(nam|male|m)$/.test(t)?'Nam':/^(nữ|nu|female|f)$/.test(t)?'Nữ':(B0?B0.g:'');
+  let kh=parseInt((v('kh').match(/\d+/)||[])[0])||0;if(!kh&&B0&&B0.gr&&B0.gr.length==1)kh=B0.gr[0];
+  S.players.push({id:nid++,name,club:v('club'),elo:parseInt(v('elo'))||0,g,kh});n++});save();R();return n}
+function addRows(rows){const hi=rows.slice(0,10).findIndex(r=>headCols(r));if(hi>=0)return addCols(rows.slice(hi+1),headCols(rows[hi]));
+ let n=0;rows.forEach((r,i)=>{r=r.map(x=>String(x==null?'':x).trim()).filter(x=>x!=='');if(!r.length)return;let g='',kh=0;r=r.filter(x=>{if(!g&&/^(nam|nữ|nu|nũ|male|female|m|f)$/i.test(x)){g=/^(nam|male|m)$/i.test(x)?'Nam':'Nữ';return false}return true});
+ if(i==0&&/^(stt|tt|no|họ|tên|name|ho)/i.test(r[0]))return;
+ if(r.length>1&&/^\d+$/.test(r[0])&&isNaN(r[1]))r.shift();
+ r=r.filter((x,j)=>{if(j>0&&!kh){let m=x.match(/^(?:khối|khoi|lớp|lop|k)\s*(\d{1,2})\s*[a-z]?$/i);if(!m&&/^\d{1,2}$/.test(x)&&+x>=1&&+x<=12)m=[0,x];if(m){kh=+m[1];return false}}return true});
+ const name=r[0].replace(/^\d+[\.\)\-]\s*/,'');if(!name)return;
+ const B0=bd!='all'?B():null;g=g||(B0?B0.g:'');if(!kh&&B0&&B0.gr&&B0.gr.length==1)kh=B0.gr[0];
+ S.players.push({id:nid++,name,club:r[1]||'',elo:parseInt(r[2])||0,g,kh});n++});save();R();return n}
+function pasteAdd(){const t=$('ta').value;const rows=t.split(/\r?\n/).map(l=>{let a=l.split(/\t|;|\|/);if(a.length==1&&l.includes(','))a=l.split(',');return a});
+ const n=addRows(rows);$('ta').value='';alert('Đã thêm '+n+' vận động viên')}
+function xl(inp){const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=e=>{try{const wb=XLSX.read(e.target.result,{type:'array'});
+ const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1});alert('Đã thêm '+addRows(rows)+' vận động viên')}catch(x){alert('Không đọc được file Excel')}};rd.readAsArrayBuffer(f);inp.value=''}
+function delP(id){if(anyR()&&!confirm('Đã có vòng đấu, xóa VĐV này có thể gây lỗi. Tiếp tục?'))return;S.players=S.players.filter(p=>p.id!=id);save();R()}
+function upP(id,k,v){const p=P(id);p[k]=k=='elo'?(parseInt(v)||0):v;save()}
+
+/* ---- thống kê ---- */
+function stats(n){const RS=n==null?RD():RD().slice(0,n);const st={};PL().forEach(p=>st[p.id]={pts:0,opps:new Set(),w:0,b:0,bye:false,wins:0,res:[]});
+ RS.forEach(rd=>{rd.pairs.forEach(m=>{const a=st[m.w],b=st[m.b];if(!a||!b)return;a.opps.add(+m.b);b.opps.add(+m.w);a.w++;b.b++;
+  if(m.r!=null){a.pts+=m.r;b.pts+=1-m.r;if(m.r==1)a.wins++;if(m.r==0)b.wins++;a.res.push([+m.b,m.r]);b.res.push([+m.w,1-m.r])}});
+  if(rd.bye!=null&&st[rd.bye]){st[rd.bye].pts+=1;st[rd.bye].bye=true;st[rd.bye].wins++}});
+ return st}
+function rank(n){const st=stats(n);const L=PL().map(p=>{const s=st[p.id];let bh=0,sb=0;s.res.forEach(([o,r])=>{bh+=st[o].pts;sb+=r*st[o].pts});return{p,pts:s.pts,bh,sb,wins:s.wins}});
+ L.sort((a,b)=>b.pts-a.pts||b.bh-a.bh||b.sb-a.sb||b.wins-a.wins||b.p.elo-a.p.elo||a.p.name.localeCompare(b.p.name));return L}
+
+/* ---- xếp cặp ---- */
+/* khóa đơn vị: bỏ trống => mỗi người một đơn vị riêng (không bị ràng buộc) */
+const ck=id=>{const c=((P(id)||{}).club||'').trim().toLowerCase().replace(/\s+/g,' ');return c||'#'+id};
+const sameClub=(a,b)=>!!(a&&b&&P(a)&&P(b)&&ck(a)==ck(b)&&!ck(a).startsWith('#'));
+/* Vòng 1: ghép cặp khác đơn vị; hết đối thủ khác đơn vị thì người còn lại ghép với nhau */
+function pairClub(ids){let l=ids.slice(),out=[];
+ const feas=a=>{const c={};let mx=0;a.forEach(x=>{const k=ck(x);c[k]=(c[k]||0)+1;if(c[k]>mx)mx=c[k]});return mx*2<=a.length};
+ while(l.length>1){const a=l[0],rest=l.slice(1);let j=-1;
+  for(let i=0;i<rest.length;i++){if(ck(rest[i])==ck(a))continue;if(feas(rest.filter((_,t)=>t!=i))){j=i;break}}
+  if(j<0){const c={};l.forEach(x=>{const k=ck(x);c[k]=(c[k]||0)+1});let big=null,mx=0;for(const k in c)if(c[k]>mx){mx=c[k];big=k}
+   if(ck(a)!=big)j=rest.findIndex(x=>ck(x)==big);else{j=rest.findIndex(x=>ck(x)!=big);if(j<0)j=0}}
+  out.push([a,rest[j]]);l=rest.filter((_,t)=>t!=j)}
+ return out}
+/* ---- màu quân: không quá 2 ván liên tiếp cùng màu, cân bằng số Trắng/Đen ---- */
+function colSeq(id,upto){const q=[];RD().slice(0,upto).forEach(rd=>rd.pairs.forEach(m=>{if(m.w==id)q.push('w');else if(m.b==id)q.push('b')}));return q}
+function wish(q){const n=q.length,last=q[n-1];if(n>=2&&q[n-2]==last)return last=='b'?100:-100;
+ const d=q.filter(c=>c=='w').length-q.filter(c=>c=='b').length;return -d*10+(last=='b'?1:last=='w'?-1:0)}
+function pickW(a,b,upto){const wa=wish(colSeq(a,upto)),wb=wish(colSeq(b,upto));return(wa>wb||(wa==wb&&Math.random()<.5))?[a,b]:[b,a]}
+function swapM(ri,i){const m=RD()[ri].pairs[i];[m.w,m.b]=[m.b,m.w];if(m.r!=null)m.r=1-m.r;save();R()}
+function balCol(ri){let n=0;RD()[ri].pairs.forEach(m=>{if(!m.w||!m.b)return;if(wish(colSeq(m.b,ri))>wish(colSeq(m.w,ri))){[m.w,m.b]=[m.b,m.w];if(m.r!=null)m.r=1-m.r;n++}});save();R();alert(n?'Đã đổi quân ở '+n+' bàn.':'Màu quân vòng này đã hợp lý, không cần đổi.')}
+function auto(mode){if(RD().length>=TOT())return alert('Giải đã đủ '+TOT()+' vòng. Tăng "Số vòng" ở trên cùng nếu muốn đấu thêm.');
+ if(RD().length&&RD()[RD().length-1].pairs.some(m=>m.r==null)&&!confirm('Vòng trước còn ván chưa có kết quả. Vẫn xếp vòng mới?'))return;
+ if(PL().length<2)return alert('Cần ít nhất 2 vận động viên');
+ const st=stats();let ps=PL().map(p=>({id:p.id,elo:p.elo,k:Math.random()}));
+ if(!RD().length&&mode=='random')ps.sort((a,b)=>a.k-b.k);
+ else ps.sort((a,b)=>st[b.id].pts-st[a.id].pts||(mode=='elo'?b.elo-a.elo:a.k-b.k));
+ const r1=!RD().length;
+ let bye=null;if(ps.length%2){let i;
+  if(r1){const cc={};ps.forEach(p=>{const k=ck(p.id);cc[k]=(cc[k]||0)+1});let mx=0;ps.forEach(p=>{mx=Math.max(mx,cc[ck(p.id)])});i=ps.map(p=>cc[ck(p.id)]==mx).lastIndexOf(true)}
+  else{i=ps.map(p=>st[p.id].bye).lastIndexOf(false);if(i<0)i=ps.length-1}
+  bye=ps.splice(i,1)[0].id}
+ const W={};ps.forEach(p=>W[p.id]=wish(colSeq(p.id,RD().length)));const conf=(a,b)=>Math.abs(W[a])==100&&W[a]==W[b];
+ let cnt=0;const m=(l,strict)=>{if(!l.length)return[];if(++cnt>200000)return null;const a=l[0];
+  for(let i=1;i<l.length;i++){const b=l[i];if(strict>=1&&st[a.id].opps.has(b.id))continue;if(strict>=2&&conf(a.id,b.id))continue;const r=m(l.filter((_,j)=>j&&j!=i),strict);if(r)return[[a.id,b.id],...r]}return null};
+ let res;
+ if(r1){res=pairClub(ps.map(p=>p.id));const same=res.filter(([a,b])=>ck(a)==ck(b)).length;if(same)alert('Vòng 1: có đơn vị quá đông nên '+same+' cặp buộc phải ghép cùng đơn vị (đã hết đối thủ khác đơn vị).')}
+ else{cnt=0;res=m(ps,2);if(!res){cnt=0;res=m(ps,1);if(res)alert('Lưu ý: không thể tránh hoàn toàn việc một số VĐV có 3 ván liên tiếp cùng màu quân. Hãy kiểm tra và dùng nút ⇄ đổi quân nếu cần.')}
+  if(!res){cnt=0;res=m(ps,0);alert('Không thể tránh hoàn toàn việc gặp lại nhau — một số cặp đã đấu trước đó.')}}
+ const pairs=res.map(([a,b])=>{const [w,k]=pickW(a,b,RD().length);return{w,b:k,r:null}});
+ RD().push({pairs,bye});cur=RD().length-1;save();R()}
+function newManual(){if(RD().length>=TOT())return alert('Giải đã đủ '+TOT()+' vòng. Tăng "Số vòng" ở trên cùng nếu muốn đấu thêm.');RD().push({pairs:[],bye:null});cur=RD().length-1;save();R()}
+function setM(ri,i,k,v){const m=RD()[ri].pairs[i];m[k]=k=='r'?(v===''?null:parseFloat(v)):+v;save();R()}
+function addM(ri){RD()[ri].pairs.push({w:0,b:0,r:null});save();R()}
+function delM(ri,i){RD()[ri].pairs.splice(i,1);save();R()}
+function setBye(ri,v){RD()[ri].bye=v===''?null:+v;save();R()}
+function delR(ri){if(confirm('Xóa vòng '+(ri+1)+'?')){RD().splice(ri,1);cur=Math.max(0,RD().length-1);save();R()}}
+
+/* ---- xuất/nhập ---- */
+function dl(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=(S.name||'giai-co-vua')+'.json';a.click()}
+function ld(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{try{let t=e.target.result,d;
+  if(/\.json$/i.test(f.name))d=JSON.parse(t);
+  else{const m=t.match(/name=["']cv-data["']\s+content=["']([^"']+)["']/i)||t.match(/content=["']([^"']+)["']\s+name=["']cv-data["']/i);if(!m)return alert('File này không chứa dữ liệu giải. Chỉ mở được file .json hoặc file Word do phần mềm xuất ra (chưa bị sửa/lưu lại bằng Word).');d=JSON.parse(decodeURIComponent(escape(atob(m[1]))))}
+  if(!d||!Array.isArray(d.players)||!Array.isArray(d.rounds))throw 0;
+  if((S.players.length||anyR())&&!confirm('Dữ liệu hiện tại sẽ được thay bằng dữ liệu trong file "'+f.name+'". Tiếp tục?'))return;
+  S=d;S.total=S.total||7;bd='all';nid=Math.max(0,...S.players.map(p=>p.id))+1;cur=Math.max(0,RD().length-1);save();R();alert('Đã khôi phục: '+PL().length+' VĐV, '+RD().length+' vòng đấu')}catch(x){alert('File không hợp lệ')}};r.readAsText(f);i.value=''}
+/* ================= XUẤT EXCEL (.xlsx) đúng thể thức, vừa khổ A4 ================= */
+const zCrcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const zCrc=b=>{let c=-1;for(let i=0;i<b.length;i++)c=zCrcT[(c^b[i])&255]^(c>>>8);return(c^-1)>>>0};
+function zipStore(files){const enc=new TextEncoder(),parts=[],cen=[],u16=n=>[n&255,n>>8&255],u32=n=>[n&255,n>>8&255,n>>16&255,n>>>24&255];let off=0;
+  files.forEach(([name,txt])=>{const nb=enc.encode(name),d=enc.encode(txt),c=zCrc(d);
+    const lh=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(d.length),...u32(d.length),...u16(nb.length),...u16(0)]);
+    parts.push(lh,nb,d);
+    cen.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(d.length),...u32(d.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);
+    off+=lh.length+nb.length+d.length});
+  const cs=cen.reduce((a,b)=>a+b.length,0);
+  const end=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cs),...u32(off),0,0]);
+  return new Blob([...parts,...cen,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+const xe=t=>String(t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const xCol=i=>{let s='';for(i++;i>0;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s};
+/* chỉ số kiểu ô */
+const XST={def:0,title:1,orgB:2,sub:3,th:5,td:6,tdc:7,tdb:8,totC:9,totR:10,bold:11,left:12,org:13};
+function xStyles(){const F=(b,i,sz,col)=>`<font>${b?'<b/>':''}${i?'<i/>':''}<sz val="${sz}"/>${col?`<color rgb="${col}"/>`:''}<name val="Times New Roman"/><family val="1"/></font>`;
+  const xf=(f,fl,b,h,w)=>`<xf numFmtId="0" fontId="${f}" fillId="${fl}" borderId="${b}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${h}" vertical="center"${w?' wrapText="1"':''}/></xf>`;
+  const bd='<border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border>';
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+  `<fonts count="5">${F(0,0,12)}${F(1,0,12)}${F(0,1,12)}${F(1,0,15)}${F(1,0,12,'FFFFFFFF')}</fonts>`+
+  '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3A5F"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/><bgColor indexed="64"/></patternFill></fill></fills>'+
+  `<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${bd}</borders>`+
+  '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+  `<cellXfs count="14">${xf(0,0,0,'left',0)}${xf(3,0,0,'center',1)}${xf(1,0,0,'center',1)}${xf(2,0,0,'center',1)}${xf(0,0,0,'center',0)}${xf(4,2,1,'center',1)}${xf(0,0,1,'left',1)}${xf(0,0,1,'center',1)}${xf(1,0,1,'center',1)}${xf(1,3,1,'center',1)}${xf(1,3,1,'right',1)}${xf(1,0,0,'center',0)}${xf(0,0,0,'left',1)}${xf(0,0,0,'center',1)}</cellXfs>`+
+  '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'}
+function XSheet(name,widths,land){this.name=name.replace(/[\[\]:*?\/\\]/g,' ').slice(0,31);this.w=widths;this.land=land;this.rows=[];this.mg=[];this.ht={};this.pt=null}
+XSheet.prototype.row=function(c,ht){this.rows.push(c||[]);if(ht)this.ht[this.rows.length]=ht;return this.rows.length};
+XSheet.prototype.merge=function(r1,c1,r2,c2){this.mg.push(xCol(c1-1)+r1+':'+xCol(c2-1)+r2)};
+XSheet.prototype.wide=function(v,s,ht){const r=this.row([{v,s}],ht);this.merge(r,1,r,this.w.length);return r};
+/* tiêu đề văn bản: cơ quan, tên văn bản, giải, bảng */
+XSheet.prototype.head=function(title,sub){const N=this.w.length,h=Math.max(2,Math.ceil(N/2));let r;
+  r=this.row([{v:'UBND XÃ NGUYỄN VIỆT KHÁI',s:XST.org}]);this.merge(r,1,r,h);
+  r=this.row([{v:'TRƯỜNG TH & THCS RẠCH CHÈO',s:XST.orgB}]);this.merge(r,1,r,h);
+  r=this.row([{v:'_______________',s:XST.org}]);this.merge(r,1,r,h);
+  this.row([]);this.wide(title,XST.title,26);
+  this.wide((S.name||'GIẢI CỜ VUA HỆ THỤY SỸ')+BL(),XST.orgB,20);
+  (sub||[]).forEach(t=>this.wide(t,XST.sub));this.row([])};
+/* cuối văn bản: địa danh, ngày tháng năm lấy trực tiếp lúc xuất */
+XSheet.prototype.foot=function(){const N=this.w.length,c1=Math.floor(N/2)+1,pad=Array(c1-1).fill(null);let r;this.row([]);
+  r=this.row([...pad,{v:dateLine(),s:XST.sub}]);this.merge(r,c1,r,N);
+  r=this.row([...pad,{v:'BAN TỔ CHỨC',s:XST.bold}]);this.merge(r,c1,r,N)};
+XSheet.prototype.xml=function(){const N=this.w.length;let rows='';
+  this.rows.forEach((cells,ri)=>{const r=ri+1;let cs='';
+    cells.forEach((c,ci)=>{if(c==null)return;if(typeof c!='object')c={v:c,s:XST.td};const ref=xCol(ci)+r,st=c.s!=null?c.s:0;
+      if(c.v==null||c.v==='')cs+=`<c r="${ref}" s="${st}"/>`;
+      else if(typeof c.v=='number')cs+=`<c r="${ref}" s="${st}"><v>${c.v}</v></c>`;
+      else cs+=`<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xe(c.v)}</t></is></c>`});
+    rows+=`<row r="${r}"${this.ht[r]?` ht="${this.ht[r]}" customHeight="1"`:''}>${cs}</row>`});
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'+
+  `<dimension ref="A1:${xCol(N-1)}${this.rows.length}"/><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="18"/>`+
+  `<cols>${this.w.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w+0.7}" customWidth="1"/>`).join('')}</cols><sheetData>${rows}</sheetData>`+
+  (this.mg.length?`<mergeCells count="${this.mg.length}">${this.mg.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:'')+
+  (this.dv||'')+
+  '<printOptions horizontalCentered="1"/><pageMargins left="0.5" right="0.5" top="0.6" bottom="0.7" header="0.3" footer="0.3"/>'+
+  `<pageSetup paperSize="9" orientation="${this.land?'landscape':'portrait'}" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>&amp;CTrang &amp;P/&amp;N</oddFooter></headerFooter></worksheet>`};
+function saveXlsx(sheets,fname){const ct='application/vnd.openxmlformats-officedocument.spreadsheetml',M='http://schemas.openxmlformats.org/';
+  const files=[['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="${M}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${ct}.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${ct}.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${ct}.worksheet+xml"/>`).join('')}</Types>`],
+   ['_rels/.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${M}package/2006/relationships"><Relationship Id="rId1" Type="${M}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+   ['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${M}spreadsheetml/2006/main" xmlns:r="${M}officeDocument/2006/relationships"><sheets>${sheets.map((x,i)=>`<sheet name="${xe(x.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><definedNames>${sheets.map((x,i)=>x.pt?`<definedName name="_xlnm.Print_Titles" localSheetId="${i}">'${xe(x.name)}'!$${x.pt[0]}:$${x.pt[1]}</definedName>`:'').join('')}</definedNames></workbook>`],
+   ['xl/_rels/workbook.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${M}package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${M}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="${M}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+   ['xl/styles.xml',xStyles()],...sheets.map((x,i)=>[`xl/worksheets/sheet${i+1}.xml`,x.xml()])];
+  const a=document.createElement('a');a.href=URL.createObjectURL(zipStore(files));a.download=fname+'.xlsx';a.click()}
+const xTH=(arr)=>arr.map(v=>({v,s:XST.th}));
+
+/* Excel: bảng xếp hạng + từng vòng đấu (mỗi trang tính là một văn bản vừa khổ A4) */
+function rankSheets(pre){const L=rank(),n=RD().length,sheets=[];
+  const x=new XSheet(pre?'XH '+shN(B()):'Xếp hạng'+(bd=='all'||!B()?'':' '+B().n),[6,28,22,7,8,10,8,8],false);
+  x.head('BẢNG XẾP HẠNG CÁ NHÂN',['Sau '+n+'/'+TOT()+' vòng']);
+  const h=x.row(xTH(['Hạng','Họ và tên','Đơn vị','Elo','Điểm','Buchholz','SB','Số thắng']),24);
+  L.forEach((q,i)=>x.row([{v:i+1,s:XST.tdb},{v:q.p.name,s:XST.td},{v:q.p.club||'',s:XST.td},{v:q.p.elo||'',s:XST.tdc},{v:q.pts,s:XST.tdb},{v:q.bh,s:XST.tdc},{v:+q.sb.toFixed(2),s:XST.tdc},{v:q.wins,s:XST.tdc}]));
+  x.row([]);x.wide('Ghi chú: xếp theo điểm → Buchholz (tổng điểm các đối thủ đã gặp) → Sonneborn-Berger (SB) → số ván thắng → Elo.',XST.left);
+  x.foot();x.pt=[h,h];sheets.push(x);
+  RD().forEach((rd,i)=>{const y=new XSheet((pre?shN(B())+' V':'Vòng ')+(i+1),[6,24,24,24,24,9],false);
+    y.head('KẾT QUẢ THI ĐẤU VÒNG '+(i+1)+'/'+TOT(),[tp(rd).replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/\s*\|\s*/g,'   –   ')].filter(Boolean));
+    const r1=y.row([{v:'Bàn',s:XST.th},{v:'QUÂN TRẮNG',s:XST.th},null,{v:'QUÂN ĐEN',s:XST.th},null,{v:'Kết quả',s:XST.th}],22),r2=y.row([null,...xTH(['Họ và tên','Đơn vị','Họ và tên','Đơn vị']),null],22);
+    y.rows[r1-1][2]={v:'',s:XST.th};y.rows[r1-1][4]={v:'',s:XST.th};y.rows[r2-1][0]={v:'',s:XST.th};y.rows[r2-1][5]={v:'',s:XST.th};
+    y.merge(r1,2,r1,3);y.merge(r1,4,r1,5);y.merge(r1,1,r2,1);y.merge(r1,6,r2,6);
+    rd.pairs.forEach((m,j)=>y.row([{v:j+1,s:XST.tdb},{v:nm(m.w),s:XST.td},{v:(P(m.w)||{}).club||'',s:XST.td},{v:nm(m.b),s:XST.td},{v:(P(m.b)||{}).club||'',s:XST.td},{v:fr(m.r),s:XST.tdb}]));
+    if(rd.bye!=null)y.row([{v:'',s:XST.td},{v:'Nghỉ (bye): '+nm(rd.bye),s:XST.td},{v:(P(rd.bye)||{}).club||'',s:XST.td},{v:'',s:XST.td},{v:'',s:XST.td},{v:'1 điểm',s:XST.tdc}]);
+    y.foot();y.pt=[r1,r2];sheets.push(y)});
+  return sheets}
+function exMau(){const head=['STT','Họ và tên','Đơn vị','Elo','Giới tính','Khối'],w=[7,30,26,9,11,8];
+  const a=new XSheet('Danh sách',w,false);a.row(xTH(head),24);
+  for(let i=1;i<=200;i++)a.row([{v:i,s:XST.tdc},{v:'',s:XST.td},{v:'',s:XST.td},{v:'',s:XST.tdc},{v:'',s:XST.tdc},{v:'',s:XST.tdc}]);
+  a.dv='<dataValidations count="1"><dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="E2:E201"><formula1>"Nam,Nữ"</formula1></dataValidation></dataValidations>';
+  a.pt=[1,1];
+  const b=new XSheet('Hướng dẫn',w,false);
+  b.wide('CÁCH NHẬP DANH SÁCH',XST.title,26);
+  ['Nhập vào trang “Danh sách”, mỗi vận động viên một dòng.','Bắt buộc có Họ và tên. Elo và Đơn vị có thể để trống.','Giới tính (Nam/Nữ) và Khối (1–12) dùng để chia bảng đấu.','Không đổi tên các tiêu đề cột. Lưu file rồi bấm “Nhập file Excel”.'].forEach(t=>b.wide(t,XST.left,34));
+  b.row([]);b.wide('Ví dụ',XST.bold);b.row(xTH(head),24);
+  [[1,'Nguyễn Văn An','Lớp 4A',1200,'Nam',4],[2,'Trần Thị Bình','Lớp 6B','','Nữ',6]].forEach(r=>b.row(r.map((v,i)=>({v,s:i==1||i==2?XST.td:XST.tdc}))));
+  saveXlsx([a,b],'mau-danh-sach-van-dong-vien')}
+function exRank(){saveXlsx(rankSheets(),(S.name||'giai-co-vua')+BS()+'-xep-hang')}
+function exRankAll(){const old=bd,all=[];try{BG().forEach(b=>{bd=b.k;if(PL().length&&RD().length)all.push(...rankSheets(true))})}finally{bd=old}
+  if(!all.length)return alert('Chưa có bảng nào có vòng đấu để xuất.');
+  const seen={};all.forEach(x=>{let nme=x.name,c=1;while(seen[nme])nme=x.name.slice(0,28)+'~'+(++c);seen[nme]=1;x.name=nme});
+  saveXlsx(all,(S.name||'giai-co-vua')+'-tat-ca-cac-bang')}
+
+function setTotal(v){v=Math.max(1,Math.min(30,parseInt(v)||1));if(v<RD().length){alert('Đã xếp '+RD().length+' vòng, không thể đặt ít hơn.');v=RD().length}if(bd=='all')S.total=v;else{(S.tt=S.tt||{})[bd]=v};save();R()}
+function vSide(){const done=RD().length,fin=done>=TOT()&&RD()[done-1].pairs.every(m=>m.r!=null);
+ const L=done?rank():PL().map(p=>({p,pts:0,bh:0}));
+ return `<h3 class="sh">Danh sách &amp; xếp hạng${esc(BL())}</h3><div class="dots">${RD().map((_,i)=>`<span style="background:${RC[i%8]}" title="Vòng ${i+1}"></span>`).join('')}</div><p class="muted">Vòng ${done}/${TOT()}${fin?' — 🏆 Kết thúc giải':''} · ${PL().length} VĐV</p>`+(L.length?`<table><tr><th>#</th><th>Họ tên</th><th>Đ</th><th>BH</th></tr>${L.map((x,i)=>`<tr class="${done&&i<3?'t'+(i+1):''}"><td>${done&&i<3?['🥇','🥈','🥉'][i]:i+1}</td><td title="${esc(x.p.club)}">${esc(x.p.name)}</td><td><span class="pt">${fmt(x.pts)}</span></td><td>${fmt(x.bh)}</td></tr>`).join('')}</table>`:'<p class="muted">Chưa có vận động viên.</p>')}
+function wr(ri){const rd=RD()[ri],col=RC[ri%8],st=stats(ri+1);
+ const inf=id=>{const s=st[id];let bh=0,sb=0;s.res.forEach(([o,r])=>{bh+=st[o].pts;sb+=r*st[o].pts});return`<td align="center">${fmt(s.pts)}</td><td align="center">${fmt(bh)}</td><td align="center">${sb.toFixed(2)}</td>`};
+ const nmc=id=>`<td><b>${esc(nm(id))}</b>${P(id)&&P(id).club?'<br><i style="font-size:9pt">'+esc(P(id).club)+'</i>':''}</td>`;
+ const hd=`style="background:${col};color:#ffffff;text-align:center" bgcolor="${col}"`;
+ const rows=rd.pairs.map((m,i)=>`<tr><td align="center"><b>${i+1}</b></td>${nmc(m.w)}${inf(m.w)}${nmc(m.b)}${inf(m.b)}<td align="center"><b>${fr(m.r)}</b></td></tr>`).join('');
+ const hdr=`<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse"><tr><td width="45%" align="center" style="text-align:center;font-family:'Times New Roman';font-size:13pt;vertical-align:top">UBND XÃ NGUYỄN VIỆT KHÁI<br><b>TRƯỜNG TH &amp; THCS RẠCH CHÈO</b><br>_______________</td><td width="55%">&nbsp;</td></tr></table>`;
+ return hdr+`<h2 align="center" style="color:${col};margin:0">${esc(S.name||'GIẢI CỜ VUA HỆ THỤY SỸ')}${esc(BL())}</h2>
+<h3 align="center" style="margin:4pt 0 10pt">XẾP CẶP VÀ KẾT QUẢ VÒNG ${ri+1}/${TOT()}</h3>
+<table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;width:100%;font-size:11pt">
+<tr ${hd} bgcolor="${col}"><th rowspan="2" ${hd}>Bàn</th><th colspan="4" ${hd}>QUÂN TRẮNG</th><th colspan="4" ${hd}>QUÂN ĐEN</th><th rowspan="2" ${hd}>Kết quả</th></tr>
+<tr><th ${hd}>Họ tên</th><th ${hd}>Điểm</th><th ${hd}>BH</th><th ${hd}>SB</th><th ${hd}>Họ tên</th><th ${hd}>Điểm</th><th ${hd}>BH</th><th ${hd}>SB</th></tr>${rows}</table>
+${rd.bye!=null?`<p><b>Nghỉ (bye, được 1 điểm):</b> ${esc(nm(rd.bye))}</p>`:''}
+<p style="font-size:9pt"><i>BH = Buchholz (tổng điểm các đối thủ); SB = Sonneborn-Berger. Điểm, BH, SB tính đến hết vòng ${ri+1} theo kết quả đã nhập.</i></p>
+<p align="right" style="text-align:right;margin:14pt 0 0;font-family:'Times New Roman';font-size:14pt"><i>${dateLine()}</i></p>`}
+/* ---- ngày lấy trực tiếp lúc xuất Word ---- */
+function dateLine(){const d=new Date(),z=n=>String(n).padStart(2,'0');return 'Rạch Chèo, ngày '+z(d.getDate())+' tháng '+z(d.getMonth()+1)+' năm '+d.getFullYear()}
+const PB='<br clear="all" style="page-break-before:always">';
+function wordDoc(body,fname,land){
+  const mso='<'+'!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml><![endif]--'+'>';
+  const pg=land?'size:841.9pt 595.3pt;mso-page-orientation:landscape;margin:40pt':'size:595.3pt 841.9pt;mso-page-orientation:portrait;margin:50pt 45pt';
+  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(S.name)}</title><meta name="cv-data" content="${btoa(unescape(encodeURIComponent(JSON.stringify(S))))}">${mso}<style>@page Section1{${pg}}div.Section1{page:Section1}body{font-family:'Times New Roman'}</style></head><body><div class="Section1">${body}</div></body></html>`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+html],{type:'application/msword'}));a.download=fname+'.doc';a.click()}
+function exWord(ri){if(!RD().length)return alert('Chưa có vòng đấu nào');
+  const body=(ri==null?RD().map((_,i)=>i):[ri]).map(i=>wr(i)).join(PB);
+  wordDoc(body,(S.name||'giai-co-vua')+BS()+(ri==null?'-tat-ca-vong':'-vong-'+(ri+1)),true)}
+
+/* ---- xuất LỊCH THI ĐẤU gửi các đội ---- */
+function hdrSchool(){return `<table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse"><tr><td width="50%" align="center" style="text-align:center;font-family:'Times New Roman';font-size:13pt;vertical-align:top">UBND XÃ NGUYỄN VIỆT KHÁI<br><b>TRƯỜNG TH &amp; THCS RẠCH CHÈO</b><br>_______________</td><td width="50%">&nbsp;</td></tr></table>`}
+function sign(){return `<table border="0" cellspacing="0" cellpadding="0" style="width:100%;margin-top:16pt"><tr><td width="50%">&nbsp;</td><td width="50%" align="center" style="text-align:center;font-family:'Times New Roman';font-size:13pt"><i>${dateLine()}</i><br><b>BAN TỔ CHỨC</b></td></tr></table>`}
+function clubList(){const m=new Map();PL().forEach(p=>{const k=ck(p.id);if(!k.startsWith('#')&&!m.has(k))m.set(k,(p.club||'').trim())});return[...m]}
+function setRI(ri,k,v){RD()[ri][k]=v;save()}
+const tp=rd=>[rd.time?'Thời gian: <b>'+esc(rd.time)+'</b>':'',rd.place?'Địa điểm: <b>'+esc(rd.place)+'</b>':''].filter(Boolean).join(' &nbsp;&nbsp;|&nbsp;&nbsp; ');
+function schRound(ri){const rd=RD()[ri],col=RC[ri%8];
+  const hd=`style="background:${col};color:#ffffff;text-align:center" bgcolor="${col}"`;
+  const nmc=id=>`<td><b>${esc(nm(id))}</b></td><td>${esc((P(id)||{}).club||'')}</td>`;
+  const rows=rd.pairs.map((m,i)=>`<tr><td align="center"><b>${i+1}</b></td>${nmc(m.w)}${nmc(m.b)}</tr>`).join('');
+  return `<h3 align="center" style="margin:10pt 0 4pt;font-size:14pt;color:${col}">LỊCH THI ĐẤU VÒNG ${ri+1}/${TOT()}</h3>
+${tp(rd)?`<p align="center" style="margin:0 0 8pt">${tp(rd)}</p>`:''}
+<table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;width:100%;font-size:12pt"><tr><th rowspan="2" ${hd}>Bàn</th><th colspan="2" ${hd}>QUÂN TRẮNG</th><th colspan="2" ${hd}>QUÂN ĐEN</th></tr><tr><th ${hd}>Họ tên</th><th ${hd}>Đơn vị</th><th ${hd}>Họ tên</th><th ${hd}>Đơn vị</th></tr>${rows}</table>
+${rd.bye!=null?`<p><b>Nghỉ (bye):</b> ${esc(nm(rd.bye))}</p>`:''}`}
+function schHead(){return hdrSchool()+`<h2 align="center" style="margin:6pt 0 0;font-size:16pt">${esc(S.name||'GIẢI CỜ VUA HỆ THỤY SỸ')}${esc(BL())}</h2>`}
+function schTeam(k,name){
+  const hasTP=RD().some(r=>r.time||r.place),rows=[];
+  RD().forEach((rd,ri)=>{const tpc=hasTP?`<td>${[rd.time,rd.place].filter(Boolean).map(esc).join('<br>')}</td>`:'';
+    rd.pairs.forEach((m,i)=>{[[m.w,m.b,'Trắng'],[m.b,m.w,'Đen']].forEach(([me,op,c])=>{if(me&&ck(me)==k)rows.push(`<tr><td align="center"><b>${ri+1}</b></td>${tpc}<td align="center">${i+1}</td><td><b>${esc(nm(me))}</b></td><td align="center">${c}</td><td>${op?esc(nm(op)):''}</td><td>${op?esc((P(op)||{}).club||''):''}</td></tr>`)})});
+    if(rd.bye!=null&&ck(rd.bye)==k)rows.push(`<tr><td align="center"><b>${ri+1}</b></td>${tpc}<td align="center">–</td><td><b>${esc(nm(rd.bye))}</b></td><td align="center" colspan="3"><i>Nghỉ (bye)</i></td></tr>`)});
+  const hd='style="background:#1f3a5f;color:#ffffff;text-align:center" bgcolor="#1f3a5f"';
+  const mem=PL().filter(p=>ck(p.id)==k).map(p=>esc(p.name)).join(', ');
+  return schHead()+`<h3 align="center" style="margin:10pt 0 4pt;font-size:14pt">LỊCH THI ĐẤU CỦA ĐỘI: ${esc(name)}</h3><p align="center" style="margin:0 0 8pt"><i>Vận động viên: ${mem}</i></p>
+<table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;width:100%;font-size:11pt"><tr><th ${hd}>Vòng</th>${hasTP?`<th ${hd}>Thời gian / Địa điểm</th>`:''}<th ${hd}>Bàn</th><th ${hd}>Vận động viên</th><th ${hd}>Quân</th><th ${hd}>Đối thủ</th><th ${hd}>Đơn vị đối thủ</th></tr>${rows.join('')||'<tr><td colspan="7" align="center">Chưa có lịch</td></tr>'}</table>`+sign()}
+/* ---- danh sách đối thủ đã gặp của từng VĐV (kèm kết quả, điểm, Buchholz) ---- */
+function oppData(){const st=stats(),L=rank();
+  return L.map((x,hi)=>{const id=x.p.id,games=[];
+    RD().forEach((rd,ri)=>{let found=false;
+      rd.pairs.forEach((m,i)=>{const white=m.w==id;if(!white&&m.b!=id)return;found=true;const o=white?m.b:m.w,sc=m.r==null?null:(white?m.r:1-m.r);
+        games.push({ri,ban:i+1,mau:white?'Trắng':'Đen',o,sc,op:(st[o]||{}).pts||0})});
+      if(!found&&rd.bye==id)games.push({ri,bye:true,sc:1})});
+    return{hang:hi+1,p:x.p,pts:x.pts,bh:x.bh,sb:x.sb,wins:x.wins,games}})}
+const kq=sc=>sc==null?'Chưa có KQ':sc==1?'Thắng':sc==0?'Thua':'Hòa';
+const f1=v=>String(+(+v).toFixed(2)).replace('.',',');
+function exOpp(){if(!RD().length)return alert('Chưa có vòng đấu nào');
+  const D=oppData(),hd='style="background:#1f3a5f;color:#ffffff;text-align:center" bgcolor="#1f3a5f"';
+  const blocks=D.map(d=>{
+    const met=d.games.filter(g=>!g.bye).map(g=>esc(nm(g.o))+' ('+kq(g.sc)+')').join(', ');
+    const rows=d.games.map(g=>g.bye?`<tr><td align="center">${g.ri+1}</td><td align="center">–</td><td align="center" colspan="4"><i>Nghỉ (bye)</i></td><td align="center">Thắng</td><td align="center">1</td></tr>`
+      :`<tr><td align="center">${g.ri+1}</td><td align="center">${g.ban}</td><td align="center">${g.mau}</td><td>${esc(nm(g.o))}</td><td>${esc((P(g.o)||{}).club||'')}</td><td align="center">${f1(g.op)}</td><td align="center">${kq(g.sc)}</td><td align="center">${g.sc==null?'':f1(g.sc)}</td></tr>`).join('');
+    return `<div style="margin-top:12pt"><p style="margin:0 0 2pt;font-size:12.5pt"><b>${d.hang}. ${esc(d.p.name)}</b>${d.p.club?' — '+esc(d.p.club):''}</p>
+<p style="margin:0 0 3pt;font-size:11.5pt">Tổng điểm: <b>${f1(d.pts)}</b> &nbsp;|&nbsp; Buchholz (BH): <b>${f1(d.bh)}</b> &nbsp;|&nbsp; Sonneborn-Berger: <b>${f1(d.sb)}</b> &nbsp;|&nbsp; Số thắng: <b>${d.wins}</b></p>
+<p style="margin:0 0 3pt;font-size:11.5pt"><i>${esc(d.p.name)} đã gặp:</i> ${met||'<i>chưa có ván nào</i>'}</p>
+<table border="1" cellspacing="0" cellpadding="3" style="border-collapse:collapse;width:100%;font-size:11pt"><tr><th ${hd}>Vòng</th><th ${hd}>Bàn</th><th ${hd}>Quân</th><th ${hd}>Đối thủ</th><th ${hd}>Đơn vị</th><th ${hd}>Điểm ĐT</th><th ${hd}>Kết quả</th><th ${hd}>Điểm ván</th></tr>${rows||'<tr><td colspan="8" align="center">Chưa có ván</td></tr>'}
+<tr><td colspan="5" align="right"><b>Tổng cộng (Buchholz = tổng Điểm ĐT; Điểm = tổng Điểm ván)</b></td><td align="center"><b>${f1(d.bh)}</b></td><td>&nbsp;</td><td align="center"><b>${f1(d.pts)}</b></td></tr></table></div>`}).join('');
+  wordDoc(schHead()+`<h3 align="center" style="margin:10pt 0 2pt;font-size:14pt">DANH SÁCH ĐỐI THỦ ĐÃ GẶP CỦA TỪNG VẬN ĐỘNG VIÊN</h3><p align="center" style="margin:0 0 6pt"><i>Sắp theo thứ hạng hiện tại sau ${RD().length}/${TOT()} vòng. Điểm ĐT = điểm của đối thủ; Buchholz = tổng điểm các đối thủ đã gặp.</i></p>`+blocks+sign(),(S.name||'giai-co-vua')+BS()+'-doi-thu-ca-nhan',false)}
+function exOppXls(){if(!RD().length)return alert('Chưa có vòng đấu nào');
+  const x=new XSheet('Đối thủ cá nhân',[6,24,18,6,6,8,24,18,8,11,8,9,10],true);
+  x.head('DANH SÁCH ĐỐI THỦ ĐÃ GẶP CỦA TỪNG VẬN ĐỘNG VIÊN',['Sắp theo thứ hạng hiện tại sau '+RD().length+'/'+TOT()+' vòng']);
+  const h=x.row(xTH(['Hạng','Họ và tên','Đơn vị','Vòng','Bàn','Quân','Đối thủ','Đơn vị đối thủ','Điểm ĐT','Kết quả','Điểm ván','Tổng điểm','Buchholz']),30);
+  oppData().forEach(d=>{const g=d.games.length?d.games:[null],r0=x.rows.length+1;
+    g.forEach((q,k)=>{const first=k==0,E=(v)=>first?{v,s:XST.tdb}:{v:null,s:XST.tdb};
+      x.row([first?{v:d.hang,s:XST.tdb}:{v:null,s:XST.tdb},first?{v:d.p.name,s:XST.td}:{v:null,s:XST.td},first?{v:d.p.club||'',s:XST.td}:{v:null,s:XST.td},
+        q?{v:q.ri+1,s:XST.tdc}:{v:'',s:XST.tdc},q&&!q.bye?{v:q.ban,s:XST.tdc}:{v:'',s:XST.tdc},q&&!q.bye?{v:q.mau,s:XST.tdc}:{v:'',s:XST.tdc},
+        q?{v:q.bye?'Nghỉ (bye)':nm(q.o),s:XST.td}:{v:'Chưa có ván',s:XST.td},q&&!q.bye?{v:(P(q.o)||{}).club||'',s:XST.td}:{v:'',s:XST.td},
+        q&&!q.bye?{v:q.op,s:XST.tdc}:{v:'',s:XST.tdc},q?{v:kq(q.sc),s:XST.tdc}:{v:'',s:XST.tdc},q&&q.sc!=null?{v:q.sc,s:XST.tdc}:{v:'',s:XST.tdc},
+        first?{v:d.pts,s:XST.tdb}:{v:null,s:XST.tdb},first?{v:d.bh,s:XST.tdb}:{v:null,s:XST.tdb}])});
+    if(g.length>1)[1,2,3,12,13].forEach(c=>x.merge(r0,c,r0+g.length-1,c))});
+  x.row([]);x.wide('Ghi chú: Điểm ĐT = điểm hiện tại của đối thủ; Buchholz = tổng điểm các đối thủ đã gặp; Tổng điểm = tổng điểm các ván của vận động viên.',XST.left);
+  x.foot();x.pt=[h,h];saveXlsx([x],(S.name||'giai-co-vua')+BS()+'-doi-thu-ca-nhan')}
+function exSch(kind,ri){if(!RD().length)return alert('Chưa có vòng đấu nào');
+  const base=(S.name||'giai-co-vua')+BS()+'-lich-thi-dau';
+  if(kind=='team'){const cl=clubList();if(!cl.length)return alert('Chưa có đơn vị nào. Hãy nhập cột "Đơn vị" cho vận động viên.');
+    const v=$('cs')?$('cs').value:'',sel=v===''?cl:[cl[+v]];
+    return wordDoc(sel.map(([k,n])=>schTeam(k,n)).join(PB),base+(v===''?'-cac-doi':'-'+sel[0][1].replace(/[\\\/:*?"<>|\s]+/g,'-')),false)}
+  const idx=kind=='all'?RD().map((_,i)=>i):[ri];
+  wordDoc(schHead()+idx.map(i=>schRound(i)).join(PB)+sign(),base+(kind=='all'?'-tat-ca-vong':'-vong-'+(ri+1)),false)}
+/* ---- giao diện ---- */
+function R(){if(bd!='all'&&!B())bd='all';$('tn').value=S.name||'';$('nr').value=TOT();const n0=PL().length;$('hint').textContent=n0>1?'(gợi ý từ '+Math.ceil(Math.log2(n0))+' vòng trở lên cho '+n0+' VĐV)':'';$('side').innerHTML=vSide();$('bdsw').innerHTML=vBd();
+ $('nav').innerHTML=[['p','Vận động viên ('+S.players.length+')'],['r','Vòng đấu ('+RD().length+')'],['s','Xếp hạng']].map(([k,t])=>`<button class="${tab==k?'on':''}" onclick="tab='${k}';R()">${t}</button>`).join('');
+ $('v').innerHTML=tab=='p'?vP():tab=='r'?vR():vS()}
+function vP(){return vCfg()+`<div class="card noprint"><h3>Thêm vận động viên</h3>
+<p class="muted">Dán danh sách, mỗi dòng một người: <b>Họ tên ; Đơn vị ; Elo ; Giới tính (Nam/Nữ) ; Khối</b>. Đơn vị, Elo, giới tính, khối có thể bỏ trống. Giới tính nhận chữ Nam/Nữ; khối nhận dạng “5”, “K5”, “Khối 5”, “Lớp 5A” (số 1–12 đứng riêng được hiểu là khối nên Elo hãy ghi từ 3 chữ số trở lên). Nếu đang mở một bảng cụ thể, VĐV thêm vào tự mang giới tính (và khối nếu bảng chỉ có 1 khối) của bảng đó. Phân cách bằng Tab, dấu ; hoặc dấu phẩy. Excel: Họ tên | Đơn vị | Elo | Giới tính | Khối.</p>
+<textarea id="ta" placeholder="Nguyễn Văn A;Trường A;1500;Nam;5&#10;Trần Thị B;Trường B;;Nữ;7"></textarea>
+<button class="b" onclick="pasteAdd()">Thêm từ danh sách dán</button>
+<button class="b n" onclick="exMau()">Tải file Excel mẫu</button><label class="b g" style="cursor:pointer">Nhập file Excel<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="xl(this)"></label></div>
+<div class="card"><h3>Danh sách (${S.players.length})</h3><table><tr><th>#</th><th>Họ tên</th><th>Đơn vị</th><th>Elo</th><th>Giới tính</th><th>Khối</th><th class="noprint"></th></tr>
+${S.players.map((p,i)=>`<tr><td>${i+1}</td><td><input type="text" value="${esc(p.name)}" onchange="upP(${p.id},'name',this.value)"></td><td><input type="text" value="${esc(p.club)}" onchange="upP(${p.id},'club',this.value)"></td><td><input type="number" style="width:80px" value="${p.elo}" onchange="upP(${p.id},'elo',this.value)"></td><td><select onchange="setG(${p.id},this.value)"><option value="">--</option><option value="Nam" ${p.g=='Nam'?'selected':''}>Nam</option><option value="Nữ" ${p.g=='Nữ'?'selected':''}>Nữ</option></select></td><td><input type="number" min="1" max="12" style="width:60px" value="${p.kh||''}" onchange="setKh(${p.id},this.value)"></td><td class="noprint"><button class="b r" onclick="delP(${p.id})">Xóa</button></td></tr>`).join('')}</table></div>`}
+function vR(){const rs=RD();let h=`<div class="card noprint"><h3>${rs.length>=TOT()?'Đã đủ '+TOT()+' vòng':'Xếp cặp vòng '+(rs.length+1)+'/'+TOT()}</h3>
+<button class="b" onclick="auto('random')">🎲 Tự động ngẫu nhiên (theo điểm)</button>
+<button class="b" onclick="auto('elo')">Tự động (cùng điểm xếp theo Elo)</button>
+<button class="b n" onclick="newManual()">✍ Xếp thủ công</button>
+<p class="muted">Hệ Thụy Sỹ: cùng điểm gặp nhau, không gặp lại đối thủ cũ, ưu tiên cân bằng màu quân (không quá 2 ván liên tiếp cùng màu), người lẻ được nghỉ (1 điểm) một lần. Vòng 1: xếp ngẫu nhiên nhưng cùng đơn vị không gặp nhau; chỉ khi đã hết đối thủ khác đơn vị thì những người còn lại của đơn vị đông nhất mới ghép với nhau. Sau khi xếp có thể chỉnh tay từng bàn.</p></div>`;
+ if(!rs.length)return h;
+ h+=`<div class="noprint" style="margin-bottom:8px">${rs.map((_,i)=>`<button class="rb ${i==cur?'on':''}" style="--rc:${RC[i%8]}" onclick="cur=${i};R()">Vòng ${i+1}</button>`).join('')}</div>`;
+   h+=`<div class="card noprint"><h3>📨 Xuất lịch thi đấu gửi các đội</h3><p class="muted">File Word chỉ có lịch (không có kết quả); cuối văn bản tự ghi <b>địa danh, ngày tháng năm hiện tại</b> lúc bấm xuất. Nhập thời gian, địa điểm cho từng vòng ở khung vòng bên dưới.</p>
+  <button class="b" onclick="exSch('round',${cur})">Lịch vòng ${cur+1}</button><button class="b n" onclick="exSch('all')">Lịch tất cả các vòng</button><br>
+  <select id="cs" style="margin:3px"><option value="">Tất cả các đội (mỗi đội 1 trang)</option>${clubList().map(([k,n],i)=>`<option value="${i}">${esc(n)}</option>`).join('')}</select><button class="b g" onclick="exSch('team')">Lịch theo đội</button></div>`;
+const rd=rs[cur],ri=cur,used={};rd.pairs.forEach(m=>{used[m.w]=(used[m.w]||0)+1;used[m.b]=(used[m.b]||0)+1});if(rd.bye!=null)used[rd.bye]=(used[rd.bye]||0)+1;
+ const opt=(sel)=>`<option value="0">-- chọn --</option>`+PL().map(p=>`<option value="${p.id}" ${p.id==sel?'selected':''}>${esc(p.name)}</option>`).join('');
+ const st=stats(),run3=id=>{const q=colSeq(id,ri+1),n=q.length;return n>=3&&q[n-1]==q[n-2]&&q[n-2]==q[n-3]?(q[n-1]=='w'?'Trắng':'Đen'):''};
+ h+=`<div class="card rcard" style="--rc:${RC[ri%8]}"><h3 class="rh">Vòng ${ri+1}/${TOT()} <span>${esc(S.name)}${esc(BL())}</span></h3><table><tr><th>Bàn</th><th>Trắng</th><th>Đen</th><th>Kết quả</th><th class="noprint"></th></tr>`+
+ rd.pairs.map((m,i)=>{const sc=ri==0&&sameClub(m.w,m.b),rep=m.w&&m.b&&rs.slice(0,ri).some(r=>r.pairs.some(x=>(x.w==m.w&&x.b==m.b)||(x.w==m.b&&x.b==m.w)));
+  return`<tr><td>${i+1}</td><td class="${used[m.w]>1?'bad':''}"><select onchange="setM(${ri},${i},'w',this.value)">${opt(m.w)}</select>${run3(m.w)?` <span class="pill" style="background:#fde0e0;color:#b00020" title="Đã có 3 ván liên tiếp cùng màu">3 ván liền quân ${run3(m.w)}</span>`:''}</td><td class="${used[m.b]>1?'bad':''}"><select onchange="setM(${ri},${i},'b',this.value)">${opt(m.b)}</select>${run3(m.b)?` <span class="pill" style="background:#fde0e0;color:#b00020" title="Đã có 3 ván liên tiếp cùng màu">3 ván liền quân ${run3(m.b)}</span>`:''}${rep?' <span title="Đã gặp nhau" class="pill">gặp lại</span>':''}${sc?' <span title="Cùng đơn vị" class="pill">cùng đơn vị</span>':''}</td>
+  <td><select class="${m.r==null?'':m.r==1?'w':m.r==0?'l':'d'}" onchange="setM(${ri},${i},'r',this.value)"><option value="">chưa có</option><option value="1" ${m.r===1?'selected':''}>1 - 0</option><option value="0.5" ${m.r===0.5?'selected':''}>½ - ½</option><option value="0" ${m.r===0?'selected':''}>0 - 1</option></select></td>
+  <td class="noprint"><button class="b n" title="Đổi quân Trắng ⇄ Đen" onclick="swapM(${ri},${i})">⇄</button><button class="b r" onclick="delM(${ri},${i})">✕</button></td></tr>`}).join('')+`</table>
+ <button class="b noprint" onclick="addM(${ri})">+ Thêm bàn</button> <button class="b g noprint" title="Đổi quân những bàn đang lệch màu theo lịch sử các vòng trước" onclick="balCol(${ri})">⚖ Cân bằng lại màu quân</button>
+ <p>Nghỉ (bye, 1 điểm): <select onchange="setBye(${ri},this.value)"><option value="">không có</option>${PL().map(p=>`<option value="${p.id}" ${p.id==rd.bye?'selected':''}>${esc(p.name)}</option>`).join('')}</select></p>`;
+   h+=`<p class="noprint">Thời gian: <input type="text" style="width:230px" placeholder="VD: 7h30, ngày 05/11/2026" value="${esc(rd.time||'')}" onchange="setRI(${ri},'time',this.value)"> Địa điểm: <input type="text" style="width:200px" placeholder="VD: Phòng họp số 1" value="${esc(rd.place||'')}" onchange="setRI(${ri},'place',this.value)"></p>`;
+const un=PL().filter(p=>!used[p.id]);
+ if(un.length)h+=`<p class="noprint">Chưa được xếp: ${un.map(p=>`<span class="pill">${esc(p.name)}</span>`).join('')}</p>`;
+ return h+`<button class="b r noprint" onclick="delR(${ri})">Xóa vòng này</button> <button class="b g noprint" onclick="window.print()">In vòng này</button> <button class="b noprint" onclick="exWord(${ri})">📄 Xuất Word vòng này</button> <button class="b n noprint" onclick="exWord()">📄 Xuất Word tất cả vòng</button></div>`}
+function vS(){const L=rank(),n=RD().length;
+ return`<div class="card rank"><h3 class="rh">Bảng xếp hạng sau ${n}/${TOT()} vòng — ${esc(S.name)}${esc(BL())}</h3><div class="noprint"><button class="b g" onclick="exRank()">Xuất Excel</button><button class="b g" onclick="exRankAll()" title="Mọi bảng có vòng đấu, mỗi bảng gồm trang xếp hạng và các trang vòng đấu">Xuất Excel TẤT CẢ các bảng</button><button class="b" onclick="exOpp()">Xuất Word: đối thủ từng VĐV</button><button class="b g" onclick="exOppXls()">Excel: đối thủ từng VĐV</button><button class="b n" onclick="window.print()">In</button></div>
+ <p class="muted">Xếp theo: điểm → Buchholz (tổng điểm đối thủ) → Sonneborn-Berger → số ván thắng → Elo.</p>
+ <table><tr><th>Hạng</th><th>Họ tên</th><th>Đơn vị</th><th>Elo</th><th>Điểm</th><th>Buchholz</th><th>SB</th><th>Thắng</th></tr>
+ ${L.map((x,i)=>`<tr class="${i<3?'t'+(i+1):''}"><td><b>${i<3?['🥇','🥈','🥉'][i]:i+1}</b></td><td>${esc(x.p.name)}</td><td>${esc(x.p.club)}</td><td>${x.p.elo||''}</td><td><span class="pt">${fmt(x.pts)}</span></td><td>${fmt(x.bh)}</td><td>${x.sb.toFixed(2)}</td><td>${x.wins}</td></tr>`).join('')}</table></div>`}
+/* ================= ĐỒNG HỒ THI ĐẤU (toàn màn hình) ================= */
+let CK={dur:30,start:null,end:null,rem:null,done:false};
+try{const t=localStorage.getItem('cvclk');if(t)CK=Object.assign(CK,JSON.parse(t))}catch(e){}
+let ckOn=false,ckTm=null,ckAud=null,ckWL=null;
+const ckSave=()=>{try{localStorage.setItem('cvclk',JSON.stringify(CK))}catch(e){}};
+const z2=n=>String(n).padStart(2,'0');
+const hms=t=>{const d=new Date(t);return z2(d.getHours())+':'+z2(d.getMinutes())+':'+z2(d.getSeconds())};
+const mmss=ms=>{ms=Math.max(0,Math.ceil(ms/1000));const h=Math.floor(ms/3600),m=Math.floor(ms%3600/60);return(h?h+':'+z2(m):z2(m))+':'+z2(ms%60)};
+const ckIdle=()=>CK.start==null;
+function ckBeep(){try{if(!ckAud)return;const A=ckAud;if(A.state=='suspended')A.resume();[0,.5,1,1.5].forEach(d=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=d>=1.5?1175:880;o.connect(g);g.connect(A.destination);const t=A.currentTime+d;g.gain.setValueAtTime(.35,t);g.gain.setValueAtTime(0,t+.35);o.start(t);o.stop(t+.4)})}catch(e){}}
+function ckShow(){ckOn=true;const el=$('clk');el.classList.add('on');
+  try{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f){const p=f.call(el);if(p&&p.catch)p.catch(()=>{})}}catch(e){}
+  try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>ckWL=w).catch(()=>{})}catch(e){}
+  clearInterval(ckTm);ckTm=setInterval(ckTick,250);ckTick()}
+function ckClose(fromEvt){ckOn=false;clearInterval(ckTm);$('clk').classList.remove('on');
+  try{if(!fromEvt&&document.fullscreenElement)document.exitFullscreen()}catch(e){}
+  try{if(ckWL){ckWL.release();ckWL=null}}catch(e){}}
+document.addEventListener('fullscreenchange',()=>{if(ckOn&&!document.fullscreenElement)ckClose(true)});
+document.addEventListener('keydown',e=>{if(!ckOn)return;if(e.key=='Escape'){ckClose()}else if(e.code=='Space'&&e.target.tagName!='INPUT'&&e.target.tagName!='BUTTON'){e.preventDefault();ckToggle()}});
+function ckToggle(){try{if(!ckAud)ckAud=new(window.AudioContext||window.webkitAudioContext)();if(ckAud.state=='suspended')ckAud.resume()}catch(e){}
+  const now=Date.now();
+  if(CK.done)return;
+  if(ckIdle()){CK.start=now;CK.end=now+CK.dur*60000;CK.rem=null;CK.tot=CK.dur*60000}
+  else if(CK.rem!=null){CK.end=now+CK.rem;CK.rem=null}
+  else{CK.rem=Math.max(0,CK.end-now)}
+  ckSave();ckTick()}
+function ckReset(){if(!ckIdle()&&!CK.done&&!confirm('Đặt lại đồng hồ? Giờ bắt đầu hiện tại sẽ bị xóa.'))return;CK.start=CK.end=CK.rem=null;CK.done=false;ckSave();ckTick()}
+function ckSetDur(v){if(!ckIdle())return ckTick();CK.dur=Math.max(1,Math.min(600,parseInt(v)||CK.dur));ckSave();ckTick()}
+function ckAdd(m){const now=Date.now();
+  if(ckIdle()){CK.dur=Math.max(1,Math.min(600,CK.dur+m))}
+  else if(CK.done){if(m<=0)return;CK.done=false;CK.end=now+m*60000}
+  else if(CK.rem!=null){CK.rem=Math.max(0,CK.rem+m*60000)}
+  else{CK.end+=m*60000;if(CK.end<now)CK.end=now}
+  if(!ckIdle())CK.tot=Math.max(60000,(CK.tot||CK.dur*60000)+m*60000);ckSave();ckTick()}
+function ckLog(){if(ckIdle())return alert('Hãy bấm Bắt đầu trước.');if(!RD().length)return alert('Chưa có vòng đấu nào để ghi giờ. Hãy xếp vòng trước.');
+  const i=Math.min(cur,RD().length-1),d=new Date(CK.start),hm=t=>{const x=new Date(t);return z2(x.getHours())+'h'+z2(x.getMinutes())};
+  RD()[i].time=hm(CK.start)+' – '+hm(CK.end)+', ngày '+z2(d.getDate())+'/'+z2(d.getMonth()+1)+'/'+d.getFullYear();save();R();
+  alert('Đã ghi vào Vòng '+(i+1)+': '+RD()[i].time)}
+function ckTick(){const now=Date.now();let left;
+  if(ckIdle())left=CK.dur*60000;
+  else if(CK.rem!=null)left=CK.rem;
+  else if(CK.done)left=0;
+  else{left=CK.end-now;if(left<=0){left=0;CK.done=true;ckSave();if(now-CK.end<8000)ckBeep()}}
+  const el=$('clk'),idle=ckIdle(),run=!idle&&CK.rem==null&&!CK.done,tot=idle?CK.dur*60000:(CK.tot||CK.dur*60000);
+  el.classList.toggle('done',CK.done);el.classList.toggle('run',run);
+  el.classList.toggle('bad',!CK.done&&!idle&&left<=60000);el.classList.toggle('warn',!CK.done&&!idle&&left>60000&&left<=300000);
+  const tx=mmss(left);$('ckBig').textContent=tx;$('ckBig').classList.toggle('long',tx.length>5);
+  const frac=CK.done?1:Math.max(0,Math.min(1,left/tot));$('ckRing').style.strokeDashoffset=(1131*(1-frac)).toFixed(1);
+  $('ckStat').textContent=CK.done?'Hết giờ':idle?'Sẵn sàng':CK.rem!=null?'Tạm dừng':'Đang thi đấu';
+  $('ckEl').textContent=CK.done?'Đã thi đấu '+mmss(tot):idle?'Chưa bắt đầu':'Đã qua '+mmss(Math.max(0,tot-left));
+  $('ckNow').textContent=hms(now);
+  $('ckSt').textContent=idle?'--:--:--':hms(CK.start);
+  $('ckEnL').textContent=CK.done?'Kết thúc':'Kết thúc dự kiến';
+  $('ckEn').textContent=idle?hms(now+CK.dur*60000):CK.rem!=null?hms(now+CK.rem):hms(CK.end);
+  $('ckTot').textContent=Math.round(tot/6000)/10+' phút';
+  $('ckGo').textContent=CK.done?'■':idle?'▶':CK.rem!=null?'▶':'❚❚';$('ckGo').disabled=CK.done;
+  if(document.activeElement!==$('ckDur'))$('ckDur').value=CK.dur;$('ckDur').disabled=!idle;
+  const pre=$('ckPre'),key=(idle?'1':'0')+CK.dur;if(pre.dataset.i!=key){pre.dataset.i=key;pre.innerHTML=[15,30,45,60,90].map(m=>`<button class="${idle&&m==CK.dur?'on':''}" ${idle?'':'disabled'} onclick="ckSetDur(${m})">${m}′</button>`).join('')}
+  $('ckLab').textContent=S.name||'GIẢI CỜ VUA HỆ THỤY SỸ';
+  $('ckBang').textContent=bd!='all'&&B()?B().n:'Hỗn hợp';
+  $('ckRound').textContent=RD().length?'Vòng '+(Math.min(cur,RD().length-1)+1)+'/'+TOT():'Chưa có vòng'}
+
+R();
+</script></body></html>
